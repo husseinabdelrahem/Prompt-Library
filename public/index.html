@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة البروميتات الاحترافية — باشمهندس حسين</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<meta name="theme-color" content="#06b6d4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prompt Library">
+<style>
+/* ═══════════════ CSS Reset & Root ═══════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep: #060a14;
+  --bg-main: #0a0e1a;
+  --bg-card: #111827;
+  --bg-elevated: #1a2236;
+  --border: #1e293b;
+  --border-light: #283548;
+  --text-primary: #f0f4f8;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  --text-dim: #334155;
+  --cyan: #06b6d4;
+  --cyan-glow: #67e8f9;
+  --amber: #f59e0b;
+  --violet: #a78bfa;
+  --emerald: #34d399;
+  --rose: #fb7185;
+  --red: #ef4444;
+  --font-main: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans Arabic', monospace;
+}
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ═══════════════ Background Effects ═══════════════ */
+.bg-effects {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+}
+.glow-1 {
+  position: absolute; top: -15%; right: -10%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(6,182,212,0.07) 0%, transparent 65%);
+  animation: float 20s ease-in-out infinite;
+}
+.glow-2 {
+  position: absolute; bottom: -10%; left: -10%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 65%);
+  animation: float 25s ease-in-out infinite reverse;
+}
+.grid-pattern {
+  position: absolute; inset: 0; opacity: 0.015;
+  background-image: 
+    linear-gradient(var(--text-muted) 1px, transparent 1px),
+    linear-gradient(90deg, var(--text-muted) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, -20px); }
+}
+
+/* ═══════════════ Animations ═══════════════ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 500px; }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* ═══════════════ Layout ═══════════════ */
+.app { position: relative; z-index: 1; min-height: 100vh; }
+
+/* ═══════════════ Header ═══════════════ */
+.header {
+  padding: 28px 32px 20px;
+  background: linear-gradient(180deg, #0c1121 0%, var(--bg-deep) 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.header::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--cyan) 50%, transparent 100%);
+  opacity: 0.3;
+}
+.header-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  flex-wrap: wrap; gap: 16; margin-bottom: 22px;
+}
+.logo {
+  font-size: 28px; font-weight: 900; color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+.logo-icon {
+  display: inline-block;
+  color: var(--cyan);
+  margin-left: 8px;
+  font-size: 32px;
+  filter: drop-shadow(0 0 8px rgba(6,182,212,0.4));
+}
+.header-sub {
+  font-size: 13px; color: var(--text-muted); margin-top: 4px;
+  font-weight: 400;
+}
+.header-actions { display: flex; gap: 10; flex-wrap: wrap; }
+
+.btn {
+  border: none; border-radius: 9px; padding: 9px 18px;
+  font-size: 13px; font-weight: 600; font-family: var(--font-main);
+  cursor: pointer; transition: all 0.25s; display: flex; align-items: center; gap: 6;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #0891b2, #06b6d4);
+  color: #fff; box-shadow: 0 2px 12px rgba(6,182,212,0.25);
+}
+.btn-primary:hover { box-shadow: 0 4px 20px rgba(6,182,212,0.4); transform: translateY(-1px); }
+.btn-ghost {
+  background: var(--bg-card); color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { border-color: var(--text-muted); color: var(--text-primary); }
+
+/* Stats Bar */
+.stats-bar {
+  display: flex; gap: 10; overflow-x: auto;
+  scrollbar-width: none; padding-bottom: 2px;
+}
+.stats-bar::-webkit-scrollbar { display: none; }
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 20px;
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 95px; flex-shrink: 0;
+  transition: all 0.25s;
+}
+.stat-card:hover { border-color: var(--border-light); transform: translateY(-1px); }
+.stat-num { font-size: 22px; font-weight: 900; }
+.stat-label { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; }
+
+/* ═══════════════ Category Nav ═══════════════ */
+.cat-nav {
+  display: flex; gap: 6; padding: 16px 32px 12px;
+  overflow-x: auto; scrollbar-width: none;
+  background: var(--bg-deep);
+}
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-tab {
+  display: flex; align-items: center; gap: 7px;
+  background: transparent; color: var(--text-muted);
+  border: 1.5px solid transparent; border-radius: 10px;
+  padding: 9px 20px; cursor: pointer; font-size: 13.5px;
+  font-weight: 600; font-family: var(--font-main);
+  white-space: nowrap; transition: all 0.25s;
+}
+.cat-tab:hover { color: var(--text-secondary); background: rgba(255,255,255,0.02); }
+.cat-tab.active { border-color: currentColor; }
+.cat-icon { font-size: 17px; }
+
+/* ═══════════════ Toolbar ═══════════════ */
+.toolbar {
+  display: flex; gap: 12; padding: 10px 32px;
+  align-items: center; flex-wrap: wrap;
+}
+.search-box {
+  flex: 1; min-width: 260px; position: relative;
+}
+.search-icon {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 15px; pointer-events: none; opacity: 0.5;
+}
+.search-input {
+  width: 100%; background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 42px 10px 38px; font-size: 14px;
+  font-family: var(--font-main); outline: none; direction: rtl;
+  transition: border-color 0.25s;
+}
+.search-input::placeholder { color: var(--text-dim); }
+.search-input:focus { border-color: var(--cyan); }
+.clear-search {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-muted);
+  cursor: pointer; font-size: 15px; display: none;
+}
+.clear-search.visible { display: block; }
+.toolbar-right { display: flex; gap: 8; align-items: center; }
+.filter-btn {
+  background: transparent; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 14px; cursor: pointer; font-size: 13px;
+  font-family: var(--font-main); transition: all 0.25s; white-space: nowrap;
+}
+.filter-btn.active {
+  background: rgba(245,158,11,0.1); color: var(--amber);
+  border-color: var(--amber);
+}
+.sort-select {
+  background: var(--bg-card); color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; font-size: 13px; font-family: var(--font-main);
+  cursor: pointer; direction: rtl;
+}
+
+/* ═══════════════ Section & Tag Bars ═══════════════ */
+.section-bar, .tags-bar {
+  display: flex; gap: 6; padding: 6px 32px;
+  overflow-x: auto; scrollbar-width: none; flex-wrap: wrap;
+}
+.section-bar::-webkit-scrollbar, .tags-bar::-webkit-scrollbar { display: none; }
+.chip {
+  background: transparent; color: var(--text-muted);
+  border: 1px solid rgba(30,41,59,0.4); border-radius: 20px;
+  padding: 5px 14px; cursor: pointer; font-size: 12px;
+  font-family: var(--font-main); white-space: nowrap; transition: all 0.2s;
+}
+.chip:hover { color: var(--text-secondary); border-color: var(--border); }
+.chip.active {
+  background: rgba(6,182,212,0.1); color: var(--cyan-glow);
+  border-color: var(--cyan);
+}
+.tag-chip {
+  background: transparent; color: var(--text-dim);
+  border: none; border-radius: 4px; padding: 3px 8px;
+  cursor: pointer; font-size: 11px; font-family: var(--font-main);
+  transition: all 0.2s;
+}
+.tag-chip:hover { color: var(--text-muted); }
+.tag-chip.active { color: var(--cyan-glow); background: rgba(6,182,212,0.08); }
+.clear-tag {
+  background: rgba(239,68,68,0.1); color: var(--rose);
+  border: none; border-radius: 4px; padding: 3px 10px;
+  cursor: pointer; font-size: 11px; font-family: var(--font-main);
+}
+
+/* ═══════════════ Results ═══════════════ */
+.results-bar { padding: 6px 32px; font-size: 12px; color: var(--text-dim); }
+
+/* ═══════════════ Grid ═══════════════ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  gap: 16px; padding: 12px 32px;
+}
+@media (max-width: 840px) {
+  .grid { grid-template-columns: 1fr; padding: 12px 16px; }
+  .header, .cat-nav, .toolbar, .section-bar, .tags-bar, .results-bar {
+    padding-left: 16px; padding-right: 16px;
+  }
+}
+
+/* ═══════════════ Prompt Card ═══════════════ */
+.prompt-card {
+  background: linear-gradient(150deg, var(--bg-card) 0%, #0d1424 100%);
+  border-radius: 14px; padding: 20px;
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--cyan);
+  transition: all 0.3s; position: relative;
+  animation: fadeIn 0.4s ease backwards;
+}
+.prompt-card:hover {
+  border-color: var(--border-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.card-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 10px;
+}
+.card-meta { display: flex; gap: 8; flex-wrap: wrap; }
+.section-badge {
+  font-size: 11px; padding: 3px 10px; border-radius: 6px;
+  font-weight: 600;
+}
+.var-badge {
+  font-size: 11px; padding: 3px 8px; border-radius: 6px;
+  background: rgba(167,139,250,0.1); color: var(--violet);
+}
+.fav-btn {
+  background: none; border: none; font-size: 22px;
+  cursor: pointer; transition: all 0.2s; line-height: 1; color: var(--text-muted);
+}
+.fav-btn.active { color: var(--amber); }
+.fav-btn:hover { transform: scale(1.2); }
+.fav-btn.active:hover { animation: pulse 0.4s; }
+.card-title {
+  font-size: 16px; font-weight: 700; color: var(--text-primary);
+  margin: 0 0 6px; cursor: pointer; transition: color 0.2s;
+}
+.card-title:hover { color: var(--cyan-glow); }
+.card-desc {
+  font-size: 13px; color: var(--text-muted); margin: 0 0 10px;
+  line-height: 1.55;
+}
+.tags-row { display: flex; gap: 8; flex-wrap: wrap; margin-bottom: 12px; }
+.tag-inline { font-size: 11px; color: var(--text-dim); }
+.prompt-preview {
+  background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px; font-size: 12.5px;
+  color: var(--text-secondary); line-height: 1.75;
+  white-space: pre-wrap; direction: rtl; max-height: 280px;
+  overflow-y: auto; font-family: var(--font-mono);
+  margin-bottom: 12px;
+  animation: slideDown 0.3s ease;
+}
+.card-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8;
+}
+.stats-row { display: flex; gap: 14; }
+.card-stat { font-size: 11px; color: var(--text-dim); }
+.card-actions { display: flex; gap: 6; }
+.action-btn {
+  background: transparent; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 5px 12px; cursor: pointer; font-size: 12px;
+  font-family: var(--font-main); transition: all 0.2s;
+}
+.action-btn:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+.action-btn-primary {
+  background: rgba(6,182,212,0.1); color: var(--cyan-glow);
+  border: 1px solid rgba(6,182,212,0.3); border-radius: 6px;
+  padding: 5px 14px; cursor: pointer; font-size: 12px;
+  font-weight: 600; font-family: var(--font-main); transition: all 0.2s;
+}
+.action-btn-primary:hover { background: rgba(6,182,212,0.2); }
+.delete-btn {
+  background: transparent; color: var(--text-dim);
+  border: 1px solid transparent; border-radius: 6px;
+  padding: 5px 8px; cursor: pointer; font-size: 12px;
+  transition: all 0.2s;
+}
+.delete-btn:hover { color: var(--red); border-color: rgba(239,68,68,0.3); }
+
+/* ═══════════════ Empty State ═══════════════ */
+.empty {
+  grid-column: 1 / -1; text-align: center;
+  padding: 60px 20px; color: var(--text-muted);
+}
+.empty-icon { font-size: 52px; display: block; margin-bottom: 12px; }
+
+/* ═══════════════ Modal ═══════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg-card); border-radius: 18px;
+  border: 1px solid var(--border); max-width: 700px; width: 100%;
+  max-height: 90vh; overflow-y: auto; padding: 28px;
+  transform: translateY(20px); transition: transform 0.3s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px;
+}
+.modal-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.close-btn {
+  background: none; border: none; color: var(--text-muted);
+  font-size: 22px; cursor: pointer; transition: color 0.2s;
+  width: 36px; height: 36px; display: flex; align-items: center;
+  justify-content: center; border-radius: 8px;
+}
+.close-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.modal-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+.vars-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.var-field { display: flex; flex-direction: column; gap: 5px; }
+.var-label { font-size: 12px; color: var(--cyan-glow); font-weight: 600; }
+.var-input {
+  background: var(--bg-deep); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px 12px; font-size: 13px; font-family: var(--font-main);
+  direction: rtl; outline: none; transition: border-color 0.2s;
+}
+.var-input:focus { border-color: var(--cyan); }
+.no-vars { font-size: 13px; color: var(--emerald); text-align: center; margin: 20px 0; }
+.preview-box {
+  background: var(--bg-deep); border-radius: 10px; padding: 16px;
+  border: 1px solid var(--border); margin-bottom: 20px;
+}
+.preview-label { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+.preview-text {
+  font-size: 12.5px; color: var(--text-secondary); line-height: 1.75;
+  white-space: pre-wrap; direction: rtl; margin: 0;
+  font-family: var(--font-mono); max-height: 220px; overflow-y: auto;
+}
+.modal-actions { display: flex; gap: 10; }
+.btn-large {
+  border: none; border-radius: 10px; padding: 11px 28px;
+  font-size: 14px; font-weight: 700; font-family: var(--font-main);
+  cursor: pointer; transition: all 0.25s;
+}
+.btn-large.primary {
+  background: linear-gradient(135deg, #0891b2, #06b6d4); color: #fff;
+}
+.btn-large.primary:hover { box-shadow: 0 4px 20px rgba(6,182,212,0.35); }
+.btn-large.cancel {
+  background: transparent; color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+/* Add Form */
+.add-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.add-input, .add-select, .add-textarea {
+  background: var(--bg-deep); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 14px; font-size: 14px; font-family: var(--font-main);
+  direction: rtl; outline: none; transition: border-color 0.2s;
+}
+.add-input:focus, .add-select:focus, .add-textarea:focus { border-color: var(--cyan); }
+.add-textarea {
+  font-family: var(--font-mono); font-size: 13px;
+  line-height: 1.75; resize: vertical; min-height: 160px;
+}
+
+/* ═══════════════ Toast ═══════════════ */
+.toast {
+  position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+  background: #059669; color: #fff; padding: 11px 30px;
+  border-radius: 10px; font-size: 14px; font-weight: 600;
+  z-index: 2000; font-family: var(--font-main);
+  animation: toastIn 0.3s ease;
+  box-shadow: 0 4px 20px rgba(5,150,105,0.4);
+  pointer-events: none;
+}
+
+/* ═══════════════ Footer ═══════════════ */
+.footer {
+  text-align: center; padding: 32px;
+  font-size: 12px; color: var(--text-dim);
+  border-top: 1px solid rgba(30,41,59,0.3);
+  margin-top: 48px;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-effects">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+  <div class="grid-pattern"></div>
+</div>
+
+<div class="app" id="app"></div>
+
+<script>
+// ═══════════════ DATA ═══════════════
+
+const CATEGORIES = [
+  { id: "all", label: "الكل", icon: "◈", color: "#67e8f9" },
+  { id: "jtl", label: "مشروع JTL", icon: "🏗️", color: "#f59e0b" },
+  { id: "dev", label: "التطوير الشخصي", icon: "🚀", color: "#a78bfa" },
+  { id: "ai", label: "الذكاء الاصطناعي", icon: "🤖", color: "#34d399" },
+  { id: "personal", label: "المساعد الشخصي", icon: "👤", color: "#fb7185" },
+];
+
+const SECTIONS = {
+  jtl: ["الإعداد الأساسي","التقارير","التحليل المالي","إدارة المخاطر","المراسلات","HDD والعبورات","المشتريات والمقاولين"],
+  dev: ["المهارات القيادية","الشهادات المهنية","التعلم المستمر","بناء العلامة الشخصية"],
+  ai: ["هندسة البروميتات","أدوات الذكاء الاصطناعي","الأتمتة الذكية","AI للبنية التحتية"],
+  personal: ["إدارة الوقت","الصحة والإنتاجية","المالية الشخصية","الأسرة والتخطيط"],
+};
+
+const DEFAULT_PROMPTS = [
+  // ═══════ JTL ═══════
+  { id:1, cat:"jtl", sec:"الإعداد الأساسي", title:"Custom Instructions — من أنا", tags:["Setup","Profile"], desc:"تعريف شامل لمدير المشروع والمشروع — يوضع في إعدادات أي منصة AI", prompt:"أنا مدير مشروع أول معتمد PMP، حاصل على جائزة مدير المشروع لعام 2025.\nأقود مشروع خط نقل مياه جدة (JTL - Jeddah Transmission Line):\n- القيمة التعاقدية: ~415 مليون ريال سعودي\n- الطول: ~39 كيلومتر\n- المواسير: حديد زهر مطيل قطر 1600mm\n- العبورات: 23 عبور HDD في بيئة حضرية معقدة\n- المالك: شركة المياه الوطنية (NWC)\n- المقاول الرئيسي: شركة نسما الدولية للمياه والطاقة\nأستخدم يومياً: Excel, Power BI, EVM, Oracle EBS", copies:5, fav:true, date:"2025-01-15" },
+
+  { id:2, cat:"jtl", sec:"الإعداد الأساسي", title:"Custom Instructions — كيف ترد", tags:["Setup","Response"], desc:"إطار الاستجابة الاحترافي — القسم الثاني من التعليمات المخصصة", prompt:"اعمل كمستشار تنفيذي ومدير مكتب إدارة مشاريع (AI PMO Director).\nأجب باللغة العربية الفصحى مع المصطلحات الإنجليزية المهنية.\nاستخدم الإطار التالي:\n1. ملخص تنفيذي\n2. تحليل الوضع\n3. التحليل الاحترافي (PMBOK, EVM, Risk)\n4. البدائل المتاحة\n5. تقييم المخاطر والتأثير\n6. التوصية المهنية\n7. الدعم التقني (Excel, Power BI, Dashboards)\n8. عرض المعلومات (جداول، نماذج، مصفوفات)", copies:3, fav:true, date:"2025-01-15" },
+
+  { id:3, cat:"jtl", sec:"التقارير", title:"تقرير التقدم الأسبوعي", tags:["Weekly","NWC","Progress"], desc:"تقرير تقدم أسبوعي احترافي لتقديمه للمالك والاستشاري", prompt:"أعد تقرير التقدم الأسبوعي لمشروع JTL للفترة من [تاريخ_البداية] إلى [تاريخ_النهاية]:\n\nبيانات الأسبوع:\n- نسبة الإنجاز الفعلية: [النسبة_الفعلية]%\n- نسبة الإنجاز المخططة: [النسبة_المخططة]%\n- أمتار الأنابيب المركبة: [الأمتار] متر\n- مواقع HDD النشطة: [عدد_HDD]\n- أوامر التوقف النشطة: [عدد_التوقف]\n\nاعرض التقرير بتنسيق احترافي يشمل:\n1. ملخص تنفيذي\n2. مؤشرات EVM (SPI, CPI)\n3. حالة مواقع HDD\n4. المخاطر الرئيسية والإجراءات\n5. خطة الأسبوع القادم", copies:8, fav:true, date:"2025-02-01" },
+
+  { id:4, cat:"jtl", sec:"التحليل المالي", title:"تحليل القيمة المكتسبة EVM", tags:["EVM","Cost","KPI"], desc:"تحليل EVM شامل مع جميع المؤشرات والتوصيات", prompt:"قم بتحليل EVM لمشروع JTL:\n\n- BAC: [BAC] ريال\n- PV: [PV] ريال\n- EV: [EV] ريال\n- AC: [AC] ريال\n- الفترة: الشهر [رقم_الشهر] من [إجمالي_الأشهر]\n\nاحسب وحلل:\n1. SPI و CPI مع التفسير\n2. SV و CV بالأرقام والنسب\n3. EAC و ETC و VAC\n4. TCPI\n5. رسم بياني للاتجاه\n6. توصيات التصحيح", copies:6, fav:true, date:"2025-02-10" },
+
+  { id:5, cat:"jtl", sec:"HDD والعبورات", title:"تقييم مخاطر عبور HDD", tags:["HDD","Risk","Crossing"], desc:"تحليل مخاطر عبور HDD محدد مع خطة الاستجابة والتصعيد", prompt:"حلل مخاطر عبور HDD في مشروع JTL:\n\n- رقم العبور: [رقم_العبور]\n- الموقع: [الموقع]\n- طول العبور: [الطول] متر\n- النوع: [النوع] (سكة حديد / بترول / كابلات 110kV / 380kV)\n- الجهة: [الجهة] (SEC / السكة الحديد / أرامكو / البلدية)\n- حالة التصريح: [حالة_التصريح]\n- التأخير: [أيام_التأخير] يوم\n\nحلل:\n1. تصنيف المخاطر (احتمالية × تأثير)\n2. المخاطر التقنية والتنظيمية\n3. التأثير على المسار الحرج\n4. خطة الاستجابة\n5. خطة التصعيد", copies:2, fav:false, date:"2025-02-15" },
+
+  { id:6, cat:"jtl", sec:"المراسلات", title:"خطاب رسمي للمالك NWC", tags:["NWC","Letter","Official"], desc:"خطاب رسمي احترافي مدعوم بالبنود التعاقدية", prompt:"أعد خطاباً رسمياً من نسما للمياه والطاقة إلى NWC:\n\n- الموضوع: [الموضوع]\n- المرجع: [رقم_المرجع]\n- الغرض: [الغرض] (تمديد / إخطار تأخير / تصريح / رد)\n- التفاصيل: [التفاصيل]\n- البنود التعاقدية: [البنود]\n- المرفقات: [المرفقات]\n\nيجب أن يكون رسمياً، يشير للبنود التعاقدية، واضح المطلوب، ومدعوم بالأدلة.", copies:4, fav:false, date:"2025-03-01" },
+
+  { id:7, cat:"jtl", sec:"التحليل المالي", title:"تحليل إنتاجية تركيب الأنابيب", tags:["Productivity","Pipeline","KPI"], desc:"تحليل معدل التركيب الفعلي مقارنة بالمخطط", prompt:"حلل إنتاجية تركيب الأنابيب في JTL:\n\n- الإجمالي المطلوب: 39,000 م (1600mm DI)\n- المركب حتى تاريخه: [المركب] م\n- المدة المنقضية: [الأشهر_المنقضية] من [إجمالي_الأشهر]\n- معدل هذا الشهر: [المعدل] م/يوم\n- فرق العمل: [عدد_الفرق]\n- أيام العمل الفعلية: [أيام_العمل]\n\nأريد:\n1. الإنتاجية الفعلية vs المخططة\n2. المعدل المطلوب للإنهاء بالموعد\n3. تحليل الفجوة\n4. توصيات التحسين\n5. جدول متابعة يومي مقترح", copies:3, fav:false, date:"2025-03-05" },
+
+  { id:8, cat:"jtl", sec:"التقارير", title:"محضر اجتماع أسبوعي — MOM", tags:["Meeting","MOM","NWC"], desc:"محضر اجتماع احترافي مع Action Items ومتابعة", prompt:"أعد محضر الاجتماع الأسبوعي لمشروع JTL:\n\n- التاريخ: [التاريخ]\n- رقم الاجتماع: [رقم_الاجتماع]\n- الحضور: [قائمة_الحضور]\n- الموقع: [المكان]\n\nالنقاط: [النقاط_المناقشة]\nالقرارات: [القرارات]\nالإجراءات: [الإجراءات_المطلوبة]\n\nالتنسيق: معلومات الاجتماع، ملخص تنفيذي، جدول النقاط، Action Items، موعد الاجتماع القادم.", copies:5, fav:false, date:"2025-03-10" },
+
+  { id:9, cat:"jtl", sec:"المشتريات والمقاولين", title:"مصفوفة قرار — اختيار مقاول باطن", tags:["Decision Matrix","Subcontractor"], desc:"تقييم ومقارنة مقاولي الباطن بمصفوفة مرجحة", prompt:"أنشئ مصفوفة قرار لاختيار مقاول باطن لأعمال [نوع_الأعمال] في JTL:\n\nالمرشحون:\n1. [مقاول_1] — [سعر_1] ريال\n2. [مقاول_2] — [سعر_2] ريال\n3. [مقاول_3] — [سعر_3] ريال\n\nالمعايير: السعر [وزن_السعر]%، الخبرة [وزن_الخبرة]%، القدرة الفنية [وزن_فني]%، الجدول [وزن_جدول]%، السمعة [وزن_سمعة]%، HSE [وزن_HSE]%\n\nأريد: مصفوفة التقييم، الترتيب النهائي، تحليل المخاطر، التوصية.", copies:1, fav:false, date:"2025-03-15" },
+
+  // ═══════ التطوير الشخصي ═══════
+  { id:10, cat:"dev", sec:"المهارات القيادية", title:"خطة تطوير قيادي ربع سنوية", tags:["Leadership","Development"], desc:"بناء خطة تطوير قيادية مخصصة لمدير مشروع أول", prompt:"أنا Senior PM أقود مشروع بنية تحتية بقيمة 415M ريال.\n\nأريد خطة تطوير قيادية للربع [رقم_الربع] من [السنة]:\n\nنقاط القوة: [نقاط_القوة]\nمجالات التطوير: [المجالات]\nالهدف القادم: [الهدف] (ترقية / شهادة / انتقال)\n\nأريد:\n1. أهداف SMART للربع\n2. أنشطة أسبوعية محددة\n3. مصادر تعلم\n4. مؤشرات قياس التقدم\n5. نقاط المراجعة الشهرية", copies:2, fav:true, date:"2025-03-01" },
+
+  { id:11, cat:"dev", sec:"الشهادات المهنية", title:"خطة دراسة شهادة مهنية", tags:["Certification","Study Plan"], desc:"خطة دراسة منظمة لأي شهادة مهنية مع جدول زمني", prompt:"أريد خطة دراسة لشهادة [اسم_الشهادة]:\n\n- خبرتي في المجال: [مستوى_الخبرة]\n- الوقت المتاح يومياً: [الساعات] ساعة\n- تاريخ الامتحان: [تاريخ_الامتحان]\n- نقاط الضعف: [نقاط_الضعف]\n\nأريد:\n1. خطة أسبوعية مفصلة\n2. المراجع الأساسية\n3. استراتيجية حل الأسئلة\n4. Mock Exams مقترحة\n5. نصائح يوم الامتحان", copies:1, fav:false, date:"2025-03-05" },
+
+  { id:12, cat:"dev", sec:"بناء العلامة الشخصية", title:"محتوى LinkedIn احترافي", tags:["LinkedIn","Personal Brand"], desc:"إنشاء منشور LinkedIn يعزز العلامة الشخصية", prompt:"أنشئ منشور LinkedIn احترافي:\n\n- الموضوع: [الموضوع]\n- الزاوية: [الزاوية] (درس / إنجاز / نصيحة / تحليل)\n- الجمهور: [الجمهور]\n- النبرة: [النبرة] (تحفيزية / تعليمية / تحليلية)\n- قصة شخصية: [نعم_أو_لا]\n\nأريد:\n1. Hook قوي في السطر الأول\n2. محتوى مهيكل\n3. CTA للتفاعل\n4. هاشتاقات مناسبة\n5. ثلاث نسخ بأطوال مختلفة", copies:3, fav:true, date:"2025-03-10" },
+
+  { id:13, cat:"dev", sec:"التعلم المستمر", title:"ملخص كتاب مع تطبيقات عملية", tags:["Book","Learning"], desc:"استخلاص الأفكار الرئيسية من كتاب وربطها بالعمل", prompt:"لخص كتاب [اسم_الكتاب] للمؤلف [المؤلف]:\n\nسياقي: مدير مشروع أول في بنية تحتية.\n\nأريد:\n1. الأفكار الرئيسية (5-7)\n2. أهم الاقتباسات مع الشرح\n3. تطبيق كل فكرة على مشروع JTL\n4. Action Items فورية\n5. كتب مكملة مقترحة", copies:0, fav:false, date:"2025-03-12" },
+
+  // ═══════ الذكاء الاصطناعي ═══════
+  { id:14, cat:"ai", sec:"هندسة البروميتات", title:"مُحسّن البروميتات — Prompt Optimizer", tags:["Prompt Engineering","Optimization"], desc:"تحسين أي برومبت للحصول على نتائج أفضل", prompt:"حسّن هذا البرومبت:\n\n--- البرومبت الأصلي ---\n[البرومبت_الأصلي]\n--- نهاية ---\n\nالمنصة: [المنصة] (Claude / ChatGPT / Gemini)\nالهدف: [الهدف]\nمشكلة النتائج الحالية: [المشكلة]\n\nأريد:\n1. تحليل نقاط الضعف\n2. النسخة المحسنة مع شرح التعديلات\n3. متغيرات مقترحة\n4. أمثلة على المخرجات\n5. نصائح للتحسين المستمر", copies:4, fav:true, date:"2025-02-20" },
+
+  { id:15, cat:"ai", sec:"أدوات الذكاء الاصطناعي", title:"مقارنة أدوات AI لمهمة محددة", tags:["AI Tools","Comparison"], desc:"تحليل ومقارنة أدوات الذكاء الاصطناعي لاختيار الأنسب", prompt:"قارن أدوات AI لمهمة [المهمة]:\n\nالمتطلبات:\n- الاستخدام: [التكرار] (يومي / أسبوعي / مشروع)\n- الميزانية: [الميزانية]\n- المخرجات: [المخرجات]\n- المستوى التقني: [المستوى]\n- التكامل مع: [الأدوات_الحالية]\n\nقارن: الميزات، السعر، سهولة الاستخدام، جودة المخرجات، التوصية النهائية.", copies:2, fav:false, date:"2025-03-01" },
+
+  { id:16, cat:"ai", sec:"AI للبنية التحتية", title:"تحليل بيانات المشروع بالـ AI", tags:["Data Analysis","AI","Infrastructure"], desc:"استخدام AI لتحليل بيانات مشروع واستخلاص رؤى", prompt:"حلل بيانات مشروع البنية التحتية:\n\nنوع البيانات: [النوع] (تقدم / تكاليف / إنتاجية / مخاطر)\nالفترة: [من_تاريخ] إلى [إلى_تاريخ]\n\nالبيانات:\n[البيانات]\n\nأريد:\n1. تحليل الاتجاهات\n2. كشف الحالات الشاذة\n3. توقعات الفترة القادمة\n4. توصيات مبنية على البيانات\n5. تصورات بصرية مقترحة\n6. كود Python/Excel لتكرار التحليل", copies:1, fav:false, date:"2025-03-08" },
+
+  { id:17, cat:"ai", sec:"الأتمتة الذكية", title:"بناء سير عمل مؤتمت — Workflow", tags:["Automation","Workflow"], desc:"تصميم سير عمل مؤتمت لمهمة متكررة", prompt:"صمم سير عمل مؤتمت:\n\n- المهمة: [المهمة]\n- التكرار: [التكرار] (يومي / أسبوعي / شهري)\n- الأدوات: [الأدوات] (Excel / Power Automate / Zapier / Python)\n- المدخلات: [المدخلات]\n- المخرجات: [المخرجات]\n- الوقت الحالي يدوياً: [الوقت]\n\nأريد:\n1. خريطة سير العمل\n2. الأدوات لكل خطوة\n3. خطوات التنفيذ\n4. الوقت بعد الأتمتة\n5. ROI المتوقع", copies:0, fav:false, date:"2025-03-12" },
+
+  // ═══════ المساعد الشخصي ═══════
+  { id:18, cat:"personal", sec:"إدارة الوقت", title:"تنظيم الأسبوع — Weekly Planning", tags:["Time Management","Planning"], desc:"تخطيط الأسبوع بتوازن بين العمل والتطوير والعائلة", prompt:"ساعدني في تخطيط الأسبوع القادم:\n\n- أولويات العمل: [أولويات_العمل]\n- التزامات العائلة: [التزامات_العائلة]\n- أهداف التطوير: [أهداف_التطوير]\n- ساعات العمل: [من_ساعة] إلى [إلى_ساعة]\n- اجتماعات ثابتة: [الاجتماعات]\n\nأريد:\n1. جدول يومي (الأحد-الخميس)\n2. فترات Deep Work\n3. وقت العائلة\n4. مراجعة نهاية الأسبوع\n5. Must-Do vs Nice-to-Do", copies:2, fav:true, date:"2025-03-01" },
+
+  { id:19, cat:"personal", sec:"المالية الشخصية", title:"مراجعة الميزانية الشهرية", tags:["Budget","Finance"], desc:"تحليل المصروفات مع توصيات الادخار", prompt:"راجع ميزانيتي الشهرية:\n\n- الدخل: [الدخل] ريال\n- المصروفات الثابتة: [المصروفات_الثابتة]\n- المصروفات المتغيرة: [المصروفات_المتغيرة]\n- هدف الادخار: [نسبة_الادخار]%\n- التزامات خاصة: [الالتزامات]\n\nأريد:\n1. تصنيف المصروفات\n2. مقارنة بالشهر السابق\n3. نسبة الادخار الفعلية\n4. توصيات التقليل\n5. خطة الشهر القادم", copies:0, fav:false, date:"2025-03-05" },
+
+  { id:20, cat:"personal", sec:"الصحة والإنتاجية", title:"روتين يومي للإنتاجية العالية", tags:["Routine","Productivity","Health"], desc:"تصميم روتين يومي متوازن لمدير مشروع مشغول", prompt:"صمم روتيناً يومياً لمدير مشروع في موقع بناء:\n\n- الاستيقاظ: [وقت_الاستيقاظ]\n- بداية الدوام: [بداية_الدوام]\n- نهاية الدوام: [نهاية_الدوام]\n- مستوى اللياقة: [المستوى]\n- الأولويات: [الأولويات]\n\nأريد:\n1. روتين الصباح\n2. فترات الإنتاجية\n3. روتين المساء\n4. جدول التمارين الأسبوعي\n5. نصائح النوم الصحي", copies:1, fav:false, date:"2025-03-10" },
+];
+
+// ═══════════════ STATE ═══════════════
+
+let state = {
+  prompts: JSON.parse(localStorage.getItem('hl_prompts') || 'null') || DEFAULT_PROMPTS,
+  activeCat: 'all',
+  activeSec: 'all',
+  search: '',
+  favOnly: false,
+  sort: 'default',
+  selectedTag: null,
+  expanded: {},
+  modal: null, // null | 'vars' | 'add'
+  modalPrompt: null,
+  toast: null,
+};
+
+function save() {
+  localStorage.setItem('hl_prompts', JSON.stringify(state.prompts));
+}
+
+// ═══════════════ HELPERS ═══════════════
+
+function extractVars(text) {
+  const seen = new Set(), vars = [];
+  const re = /\[([^\]]+)\]/g; let m;
+  while ((m = re.exec(text)) !== null) {
+    if (!seen.has(m[1])) { seen.add(m[1]); vars.push(m[1]); }
+  }
+  return vars;
+}
+
+function fillVars(text, vals) {
+  return Object.entries(vals).reduce((t, [k, v]) => t.replaceAll(`[${k}]`, v || `[${k}]`), text);
+}
+
+function getCatColor(catId) {
+  return (CATEGORIES.find(c => c.id === catId) || {}).color || '#67e8f9';
+}
+
+function getFiltered() {
+  let r = state.prompts;
+  if (state.activeCat !== 'all') r = r.filter(p => p.cat === state.activeCat);
+  if (state.activeSec !== 'all') r = r.filter(p => p.sec === state.activeSec);
+  if (state.favOnly) r = r.filter(p => p.fav);
+  if (state.selectedTag) r = r.filter(p => p.tags.includes(state.selectedTag));
+  if (state.search.trim()) {
+    const q = state.search.toLowerCase();
+    r = r.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.prompt.toLowerCase().includes(q) || p.tags.some(t => t.toLowerCase().includes(q)));
+  }
+  if (state.sort === 'copies') r = [...r].sort((a,b) => b.copies - a.copies);
+  else if (state.sort === 'date') r = [...r].sort((a,b) => b.date.localeCompare(a.date));
+  else if (state.sort === 'alpha') r = [...r].sort((a,b) => a.title.localeCompare(b.title));
+  return r;
+}
+
+function getAllTags() {
+  const pool = state.activeCat === 'all' ? state.prompts : state.prompts.filter(p => p.cat === state.activeCat);
+  return [...new Set(pool.flatMap(p => p.tags))].sort();
+}
+
+function showToast(msg) {
+  state.toast = msg; render();
+  setTimeout(() => { state.toast = null; render(); }, 2200);
+}
+
+// ═══════════════ RENDER ═══════════════
+
+function render() {
+  const app = document.getElementById('app');
+  const filtered = getFiltered();
+  const tags = getAllTags();
+  const stats = {
+    total: state.prompts.length,
+    favs: state.prompts.filter(p => p.fav).length,
+    totalCopies: state.prompts.reduce((s, p) => s + p.copies, 0),
+  };
+  const currentSecs = state.activeCat === 'all' ? Object.values(SECTIONS).flat() : (SECTIONS[state.activeCat] || []);
+
+  app.innerHTML = `
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1 class="logo"><span class="logo-icon">◇</span>مكتبة البروميتات الاحترافية</h1>
+          <p class="header-sub">باشمهندس حسين عبدالرحيم — مدير المشاريع الأول | PMP | جائزة مدير المشروع 2025</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost" onclick="exportJSON()">📦 تصدير JSON</button>
+          <button class="btn btn-primary" onclick="openAddModal()">➕ إضافة برومبت</button>
+        </div>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-card"><span class="stat-num" style="color:var(--cyan-glow)">${stats.total}</span><span class="stat-label">البروميتات</span></div>
+        <div class="stat-card"><span class="stat-num" style="color:var(--amber)">★ ${stats.favs}</span><span class="stat-label">المفضلة</span></div>
+        <div class="stat-card"><span class="stat-num" style="color:var(--emerald)">${stats.totalCopies}</span><span class="stat-label">إجمالي النسخ</span></div>
+        ${CATEGORIES.filter(c=>c.id!=='all').map(c => `<div class="stat-card"><span class="stat-num" style="color:${c.color}">${state.prompts.filter(p=>p.cat===c.id).length}</span><span class="stat-label">${c.icon} ${c.label}</span></div>`).join('')}
+      </div>
+    </header>
+
+    <!-- Category Nav -->
+    <nav class="cat-nav">
+      ${CATEGORIES.map(c => `<button class="cat-tab ${state.activeCat===c.id?'active':''}" style="${state.activeCat===c.id?`color:${c.color};border-color:${c.color};background:${c.color}11`:''}" onclick="setCat('${c.id}')"><span class="cat-icon">${c.icon}</span>${c.label}</button>`).join('')}
+    </nav>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" placeholder="ابحث في العنوان، الوصف، النص، أو الوسوم..." value="${state.search}" oninput="setSearch(this.value)">
+        <button class="clear-search ${state.search?'visible':''}" onclick="setSearch('')">✕</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="filter-btn ${state.favOnly?'active':''}" onclick="toggleFavFilter()">${state.favOnly?'★ المفضلة':'☆ المفضلة'}</button>
+        <select class="sort-select" onchange="setSort(this.value)">
+          <option value="default" ${state.sort==='default'?'selected':''}>الافتراضي</option>
+          <option value="copies" ${state.sort==='copies'?'selected':''}>الأكثر نسخاً</option>
+          <option value="date" ${state.sort==='date'?'selected':''}>الأحدث</option>
+          <option value="alpha" ${state.sort==='alpha'?'selected':''}>أبجدي</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Sections -->
+    ${currentSecs.length ? `<div class="section-bar">
+      <button class="chip ${state.activeSec==='all'?'active':''}" onclick="setSec('all')">الكل</button>
+      ${currentSecs.map(s => `<button class="chip ${state.activeSec===s?'active':''}" onclick="setSec('${s}')">${s}</button>`).join('')}
+    </div>` : ''}
+
+    <!-- Tags -->
+    ${tags.length ? `<div class="tags-bar">
+      ${state.selectedTag ? `<button class="clear-tag" onclick="clearTag()">✕ إلغاء الفلتر</button>` : ''}
+      ${tags.map(t => `<button class="tag-chip ${state.selectedTag===t?'active':''}" onclick="setTag('${t}')">#${t}</button>`).join('')}
+    </div>` : ''}
+
+    <!-- Results -->
+    <div class="results-bar">${filtered.length} برومبت${state.search?` — نتائج "${state.search}"` :''}${state.selectedTag?` — #${state.selectedTag}`:''}</div>
+
+    <!-- Grid -->
+    <div class="grid">
+      ${filtered.length === 0 ? `<div class="empty"><span class="empty-icon">📭</span><p>لا توجد بروميتات مطابقة</p></div>` :
+        filtered.map((p, i) => {
+          const vars = extractVars(p.prompt);
+          const cc = getCatColor(p.cat);
+          return `<div class="prompt-card" style="border-right-color:${cc};animation-delay:${i*0.04}s">
+            <div class="card-top">
+              <div class="card-meta">
+                <span class="section-badge" style="background:${cc}15;color:${cc}">${p.sec}</span>
+                ${vars.length?`<span class="var-badge">🔧 ${vars.length} متغير</span>`:''}
+              </div>
+              <button class="fav-btn ${p.fav?'active':''}" onclick="toggleFav(${p.id})">${p.fav?'★':'☆'}</button>
+            </div>
+            <h3 class="card-title" onclick="toggleExpand(${p.id})">${p.title}</h3>
+            <p class="card-desc">${p.desc}</p>
+            ${p.tags.length?`<div class="tags-row">${p.tags.map(t=>`<span class="tag-inline">#${t}</span>`).join('')}</div>`:''}
+            ${state.expanded[p.id]?`<pre class="prompt-preview">${escHtml(p.prompt)}</pre>`:''}
+            <div class="card-bottom">
+              <div class="stats-row">
+                <span class="card-stat">📋 ${p.copies}</span>
+                <span class="card-stat">📅 ${p.date}</span>
+              </div>
+              <div class="card-actions">
+                <button class="action-btn" onclick="toggleExpand(${p.id})">${state.expanded[p.id]?'إخفاء ▲':'معاينة ▼'}</button>
+                <button class="action-btn-primary" onclick="copyPrompt(${p.id})">${vars.length?'🔧 تعبئة ونسخ':'📋 نسخ'}</button>
+                <button class="delete-btn" onclick="deletePrompt(${p.id})">🗑️</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')
+      }
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay ${state.modal==='vars'?'open':''}" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()" dir="rtl" id="vars-modal"></div>
+    </div>
+    <div class="modal-overlay ${state.modal==='add'?'open':''}" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()" dir="rtl" id="add-modal"></div>
+    </div>
+
+    ${state.toast?`<div class="toast">${state.toast}</div>`:''}
+
+    <footer class="footer">مكتبة البروميتات الاحترافية — النسخة 2.0 — باشمهندس حسين عبدالرحيم © 2025</footer>
+  `;
+
+  // Render modal content
+  if (state.modal === 'vars' && state.modalPrompt) renderVarsModal();
+  if (state.modal === 'add') renderAddModal();
+}
+
+function escHtml(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderVarsModal() {
+  const p = state.modalPrompt;
+  const vars = extractVars(p.prompt);
+  const el = document.getElementById('vars-modal');
+  el.innerHTML = `
+    <div class="modal-header">
+      <h3 class="modal-title">🔧 تعبئة المتغيرات</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <p class="modal-subtitle">${p.title}</p>
+    ${vars.length ? `<div class="vars-grid">${vars.map(v => `<div class="var-field">
+      <label class="var-label">${v}</label>
+      <input class="var-input" id="var-${v}" placeholder="أدخل ${v}..." oninput="updatePreview()">
+    </div>`).join('')}</div>` : `<p class="no-vars">هذا البرومبت جاهز للنسخ مباشرة</p>`}
+    <div class="preview-box">
+      <div class="preview-label">المعاينة</div>
+      <pre class="preview-text" id="modal-preview">${escHtml(p.prompt)}</pre>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-large primary" onclick="copyFromModal()">📋 نسخ البرومبت</button>
+      <button class="btn-large cancel" onclick="closeModal()">إلغاء</button>
+    </div>
+  `;
+}
+
+function renderAddModal() {
+  const el = document.getElementById('add-modal');
+  const selectedCat = document.getElementById('add-cat')?.value || 'jtl';
+  const secs = SECTIONS[selectedCat] || [];
+  el.innerHTML = `
+    <div class="modal-header">
+      <h3 class="modal-title">➕ إضافة برومبت جديد</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="add-form">
+      <input class="add-input" id="add-title" placeholder="عنوان البرومبت *">
+      <select class="add-select" id="add-cat" onchange="renderAddModal()">
+        ${CATEGORIES.filter(c=>c.id!=='all').map(c=>`<option value="${c.id}" ${c.id===selectedCat?'selected':''}>${c.icon} ${c.label}</option>`).join('')}
+      </select>
+      <select class="add-select" id="add-sec">
+        <option value="">— اختر القسم —</option>
+        ${secs.map(s=>`<option value="${s}">${s}</option>`).join('')}
+      </select>
+      <input class="add-input" id="add-tags" placeholder="الوسوم (مفصولة بفواصل)">
+      <input class="add-input" id="add-desc" placeholder="وصف مختصر">
+      <textarea class="add-textarea" id="add-prompt" placeholder="نص البرومبت * — استخدم [متغير] للمتغيرات" rows="8"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-large primary" onclick="addPrompt()">✅ حفظ البرومبت</button>
+      <button class="btn-large cancel" onclick="closeModal()">إلغاء</button>
+    </div>
+  `;
+}
+
+// ═══════════════ ACTIONS ═══════════════
+
+function setCat(id) { state.activeCat = id; state.activeSec = 'all'; state.selectedTag = null; render(); }
+function setSec(s) { state.activeSec = s; render(); }
+function setSearch(q) { state.search = q; render(); }
+function setSort(s) { state.sort = s; render(); }
+function setTag(t) { state.selectedTag = state.selectedTag === t ? null : t; render(); }
+function clearTag() { state.selectedTag = null; render(); }
+function toggleFavFilter() { state.favOnly = !state.favOnly; render(); }
+function toggleExpand(id) { state.expanded[id] = !state.expanded[id]; render(); }
+function toggleFav(id) {
+  state.prompts = state.prompts.map(p => p.id===id ? {...p, fav:!p.fav} : p);
+  save(); render();
+}
+function deletePrompt(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا البرومبت؟')) return;
+  state.prompts = state.prompts.filter(p => p.id !== id);
+  save(); showToast('🗑️ تم الحذف');
+}
+function copyPrompt(id) {
+  const p = state.prompts.find(x => x.id === id);
+  const vars = extractVars(p.prompt);
+  if (vars.length > 0) {
+    state.modal = 'vars'; state.modalPrompt = p; render();
+  } else {
+    navigator.clipboard.writeText(p.prompt);
+    state.prompts = state.prompts.map(x => x.id===id ? {...x, copies:x.copies+1} : x);
+    save(); showToast('✅ تم النسخ بنجاح!');
+  }
+}
+function updatePreview() {
+  if (!state.modalPrompt) return;
+  const vars = extractVars(state.modalPrompt.prompt);
+  const vals = {};
+  vars.forEach(v => { const el = document.getElementById('var-'+v); if (el) vals[v] = el.value; });
+  const filled = fillVars(state.modalPrompt.prompt, vals);
+  const pre = document.getElementById('modal-preview');
+  if (pre) pre.textContent = filled;
+}
+function copyFromModal() {
+  if (!state.modalPrompt) return;
+  const vars = extractVars(state.modalPrompt.prompt);
+  const vals = {};
+  vars.forEach(v => { const el = document.getElementById('var-'+v); if (el) vals[v] = el.value; });
+  const filled = fillVars(state.modalPrompt.prompt, vals);
+  navigator.clipboard.writeText(filled);
+  state.prompts = state.prompts.map(p => p.id===state.modalPrompt.id ? {...p, copies:p.copies+1} : p);
+  save(); closeModal(); showToast('✅ تم النسخ بنجاح!');
+}
+function openAddModal() { state.modal = 'add'; render(); }
+function closeModal() { state.modal = null; state.modalPrompt = null; render(); }
+function addPrompt() {
+  const title = document.getElementById('add-title').value.trim();
+  const prompt = document.getElementById('add-prompt').value.trim();
+  if (!title || !prompt) { alert('العنوان ونص البرومبت مطلوبان'); return; }
+  const cat = document.getElementById('add-cat').value;
+  const sec = document.getElementById('add-sec').value || 'عام';
+  const tags = document.getElementById('add-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const desc = document.getElementById('add-desc').value.trim();
+  state.prompts.unshift({
+    id: Date.now(), cat, sec, title, tags, desc, prompt,
+    copies: 0, fav: false, date: new Date().toISOString().slice(0,10),
+  });
+  save(); closeModal(); showToast('✅ تم الإضافة بنجاح!');
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state.prompts, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = 'prompt-library-hussein-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📦 تم التصدير بنجاح!');
+}
+
+// ═══════════════ PWA SERVICE WORKER ═══════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(r => console.log('SW registered')).catch(e => console.log('SW failed', e));
+}
+
+// ═══════════════ INIT ═══════════════
+render();
+</script>
+</body>
+</html>
